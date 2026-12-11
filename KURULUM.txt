@@ -1,2 +1,5 @@
-HARMONIA MUNDI AY AJANDASI
-ZIP içindeki 5 uygulama dosyasını aynı GitHub Pages deposunun köküne yükleyin. Pages ayarından main / root seçin. HTTPS adresini Safari ile açın, Paylaş > Ana Ekrana Ekle. İlk çevrimiçi açılışta çevrimdışı önbellek hazırlanır. Müzik bağlantıları internet gerektirir. Planlar yerel tarayıcıda kalır, yedek alın.
+HARMONIA MUNDI FLOWER ESSENCES — 2026
+ZIP dosyasını iPhone Dosyalar uygulamasında açın. İçindeki dosyaları mevcut harmonia-mundi GitHub deposunun main dalının kök dizinine yükleyin (klasörü değil, dosyaları). Commit changes. Settings > Pages: main / (root). Site: https://defneepan-code.github.io/harmonia-mundi/ . Safari > Paylaş > Ana Ekrana Ekle. Instagram bağlantısı doğrudan profile gider; otomatik aktarım yok. Ay verileri 2026–2032 için İstanbul saatine göre öğlen hesaplanmıştır. Ritüeller semboliktir. Günlük ve favoriler cihazda yerel saklanır; senkronizasyon yok.
+
+
+SES GÜNCELLEMESİ: Ana sayfada Günün Müziği ve Sesli hatırlatmalar bulunur. Saatler İstanbul saatidir. Çan sesi uygulama açıkken ve ses etkinleştirildikten sonra çalar; iOS arka planda web uygulamasını durdurabilir. Kapalıyken uyarı almak için .ics dosyasını Apple Takvim’e içe aktarın, uyarıları ve sesleri kontrol edin. Ay uyarıları günlük ay verilerinden yaklaşık belirlenir. Varsayılan saatler 08:00, 12:00, 21:00 ve ay günlerinde 09:00. Instagram ve müzik bağlantıları internet gerektirir.

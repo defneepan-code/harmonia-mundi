@@ -1,0 +1,2 @@
+HARMONIA MUNDI AY AJANDASI
+ZIP içindeki 5 uygulama dosyasını aynı GitHub Pages deposunun köküne yükleyin. Pages ayarından main / root seçin. HTTPS adresini Safari ile açın, Paylaş > Ana Ekrana Ekle. İlk çevrimiçi açılışta çevrimdışı önbellek hazırlanır. Müzik bağlantıları internet gerektirir. Planlar yerel tarayıcıda kalır, yedek alın.

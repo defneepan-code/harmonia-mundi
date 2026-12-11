@@ -1,0 +1,1 @@
+{"name": "Harmonia Mundi · Ay Ajandası", "short_name": "Harmonia Mundi", "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": "#f5f2e9", "theme_color": "#405544", "lang": "tr", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}

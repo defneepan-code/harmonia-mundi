@@ -1,5 +1,15 @@
-HARMONIA MUNDI FLOWER ESSENCES — 2026
-ZIP dosyasını iPhone Dosyalar uygulamasında açın. İçindeki dosyaları mevcut harmonia-mundi GitHub deposunun main dalının kök dizinine yükleyin (klasörü değil, dosyaları). Commit changes. Settings > Pages: main / (root). Site: https://defneepan-code.github.io/harmonia-mundi/ . Safari > Paylaş > Ana Ekrana Ekle. Instagram bağlantısı doğrudan profile gider; otomatik aktarım yok. Ay verileri 2026–2032 için İstanbul saatine göre öğlen hesaplanmıştır. Ritüeller semboliktir. Günlük ve favoriler cihazda yerel saklanır; senkronizasyon yok.
+HARMONIA MUNDI — Flower Essences / V5
 
-
-SES GÜNCELLEMESİ: Ana sayfada Günün Müziği ve Sesli hatırlatmalar bulunur. Saatler İstanbul saatidir. Çan sesi uygulama açıkken ve ses etkinleştirildikten sonra çalar; iOS arka planda web uygulamasını durdurabilir. Kapalıyken uyarı almak için .ics dosyasını Apple Takvim’e içe aktarın, uyarıları ve sesleri kontrol edin. Ay uyarıları günlük ay verilerinden yaklaşık belirlenir. Varsayılan saatler 08:00, 12:00, 21:00 ve ay günlerinde 09:00. Instagram ve müzik bağlantıları internet gerektirir.
+1. ZIP dosyasını iPhone Dosyalar uygulamasında aç.
+2. https://github.com/defneepan-code/harmonia-mundi/upload/main adresini Safari'de aç.
+3. Klasördeki 9 dosyanın TAMAMINI seç; ZIP'in kendisini yükleme. Dosyalar repo kökünde olmalı.
+4. Commit directly to main > Commit changes. GitHub Pages dağıtımı bitince:
+   https://defneepan-code.github.io/harmonia-mundi/
+5. Ana ekrandaki eski uygulamayı kapatıp yeniden aç. Gerekirse Safari'de sayfayı yenile; veri kaybetmemek için tarayıcı verilerini silme.
+6. Ana sayfa > Etkinlik / Ajanda > tarih > + Ekle. Saat, başlık, not ve uyarıyı kaydet.
+7. Sesli hatırlatmalar bölümünde sesi etkinleştir. Etkinliği Apple Takvim'e aktar (ICS), dosyayı aç ve takvime ekle; Apple Takvim uyarıları ve ses ayarları açık olmalı. iPhone'da ICS içe aktarma yolu sürüme göre değişebilir; gerekirse etkinliği Takvim'e elle ekle. Uygulama kapalıyken kendi çan sesi garanti edilmez. Aktarılmış etkinlikler uygulamayla otomatik eşitlenmez.
+8. Flora Mundi: 130 tür. Ritüel Atlası: 63 farklı özgün pratik. Botanik tür adları tek tek doğrulanmamış başlangıç kataloğudur; bitkileri tüketme/tedavi rehberi değildir. Kew kaynağı: https://powo.science.kew.org/
+9. Harmonia Sounds: 50 özgün, prosedürel ambient ses manzarası. Bunlar kayıtlı sanatçı performansı değildir. Oynatma ekrandayken çalışır; süre ve ses düzeyi seçilebilir. Önceki müzik önerileri de korunmuştur.
+10. Kişisel arşiv: bilgi ekle, düzenle, sil, JSON yedeği indir ve birleştir. Veriler cihazda kalır. V4 notları, favorileri ve uyarı ayarları aynı tarayıcıda korunacak şekilde tasarlandı. Yedekten birleştirme ses ayarlarını değiştirmez.
+11. Harmonia Rehber: yerel anahtar sözcük araması ve ChatGPT'ye soru + ilgili arşiv metinlerini isteğe bağlı kopyalama. Uygulama içinde gerçek üretken AI modeli/API bulunmaz; public GitHub reposuna API anahtarı koyma. Kopyaladığın özel bilgileri paylaşmadan önce kontrol et.
+12. Ay takvimi V4'ün 2026–2032 verisini korur; Instagram dış bağlantıdır, otomatik aktarım yoktur.

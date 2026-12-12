@@ -48,3 +48,36 @@ v9cardArt=function(c){let i=HM_TAROT.indexOf(c);let a=i<22?HM_BOTANICA[i]:[['Bib
 const hm11OldTarot=v9pages.tarot;v9pages.tarot=()=>hm11OldTarot().replace('Arcana Botanica','Tarot Botanica').replace('Botanik atlası destesi','Okült botanik tarot destesi').replace(/<h2>Tarot Botanica<\/h2>/,'<h2>Tarot Botanica</h2><button class="plain" data-go="oracle">Bitki kehanet destesine git ›</button>');
 // Simplified illustrated home; all original modules remain available from Explore.
 home=function(){let s=today(),d=daily(s),t=allTracks()[mod(serial(s),allTracks().length)];const items=[['flora','Flora Mundi',4],['recipes','Tarifler',6],['natal','Astrum',19],['ayurveda','Ayurveda',21],['breath','Nefes',9],['alchemy','Okült Simya',15],['calendar','Takvim',18],['meditation','Müzik',14],['guide','Rehber',2]];return v8Header()+`<div class="hm11-date">${esc(label(s))} · İstanbul</div><section class="hm11-hero"><h2>Doğanın<br>görünmeyen<br>bilgeliği.</h2><span>HARMONIA MUNDI · BOTANICA</span></section><div class="hm11-featuregrid"><button data-go="daily" class="hm11-feature hm11-ritual"><span>BUGÜN</span><b>Bugünün Ritüeli</b><small>${esc(d.r[0])}</small><i>→</i></button><button data-go="oracle" class="hm11-feature hm11-oracle"><span>ARCANA BOTANICA</span><b>Kehanet Destesi</b><small>Günde 3 kart</small><i>→</i></button></div><div class="hm11-homegrid">${items.map(([key,title,i])=>`<button data-go="${key}">${hmBotIcon(i)}<b>${title}</b></button>`).join('')}</div><div class="hm11-chips">${[['sedir','Paul Sédir'],['theosophy','Teozofi'],['fourth','Dördüncü Yol'],['game','Herbarium'],['tarot','Tarot'],['atlas','Tabula Naturae'],['sync','Eşzamanlılık']].map(([k,l])=>`<button class="plain" data-go="${k}">${l}</button>`).join('')}</div><button class="action v8wide" data-go="searchall">⌕ Kütüphanede ara</button><article class="card"><div class="eyebrow">Günün müziği</div><h3>${esc(t.title)}</h3><p>${esc(t.artist)}</p><button class="plain" data-go="meditation">Dinle ›</button></article><article class="card hm11-dayart"><div class="eyebrow">Günün botanik kompozisyonu</div>${v9landscape(s)}</article>${v9fourth(s)}${v9note(s)}<button class="plain v8wide" data-go="explore">Tüm bölümleri keşfet ›</button>`};
+
+// V12: accessible two-column launcher. Existing V11 page handlers and storage keys remain intact.
+const hm12icons={
+ guide:'<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M12 7l1.2 3.8L17 12l-3.8 1.2L12 17l-1.2-3.8L7 12l3.8-1.2z"/>',
+ calendar:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v5m8-5v5M4 10h16m-12 4h2m4 0h2m-8 4h2"/>',
+ natal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v18M3 12h18m-15-6 12 12M6 18 18 6"/>',
+ sky:'<path d="M18 16A8 8 0 0 1 8 5a8 8 0 1 0 10 11Z"/><path d="M17 3v6m-3-3h6m0 5v4m-2-2h4"/>',
+ oracle:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 6v12m-4-6h8M9 8l6 8m0-8-6 8"/><circle cx="12" cy="12" r="4"/>',
+ tarot:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="m12 7 5 5-5 5-5-5Z"/><circle cx="12" cy="12" r="2"/>',
+ recipes:'<path d="M4 9h13v5a6.5 6.5 0 0 1-13 0zm13 1h2a3 3 0 0 1 0 6h-3M3 21h16M8 6q-2-2 0-4m5 4q-2-2 0-4"/>',
+ daily:'<circle cx="12" cy="10" r="4"/><path d="M12 2v2m0 12v2M4 10H2m20 0h-2M6 4l2 2m8 8 2 2M18 4l-2 2M6 16l2-2M4 21h16"/>',
+ breath:'<path d="M3 8h12q5 0 4-4-1-2-3-1M2 12h18q3 0 2 3-1 2-3 1M4 16h8q4 0 2 4"/>',
+ meditation:'<path d="M9 17V5l12-2v12M9 8l12-2"/><ellipse cx="6" cy="17" rx="3" ry="2"/><ellipse cx="18" cy="15" rx="3" ry="2"/>',
+ alchemy:'<path d="m12 3 9 17H3Z M7 13h10"/><circle cx="12" cy="10" r="2"/>',
+ stone:'<path d="m7 3 10 0 5 7-10 11L2 10Zm-5 7h20M7 3l5 18 5-18"/>',
+ sedir:'<path d="M12 5Q7 2 3 4v15q5-2 9 1 4-3 9-1V4q-4-2-9 1Zm0 0v15M6 8h3m6 0h3"/>',
+ fourth:'<circle cx="12" cy="12" r="9"/><path d="M8 8l3 8 3-8m2 0v8"/>',
+ sync:'<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>',
+ game:'<path d="M12 21v-9M12 14Q2 14 3 4q9 0 9 10Zm0 3q0-9 9-9 0 9-9 9Z"/>',
+ atlas:'<circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m7 7 3 3m4 4 3 3m0-10-3 3m-4 4-3 3"/>',
+ reminders:'<path d="M5 17h14l-2-4V9a5 5 0 0 0-10 0v4Zm5 3h4"/>',
+ searchall:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
+ profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/>'
+};
+function hm12Icon(k,seed){return hm12icons[k]?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${hm12icons[k]}</svg>`:hmBotIcon(seed)}
+function hm12Tile([key,title,sub,seed]){return `<button class="hm12-tile hm12-${key}" data-go="${key}"><span class="hm12-icon">${hm12Icon(key,seed||0)}</span><span class="hm12-name">${esc(title)}</span><small>${esc(sub)}</small><span class="hm12-arrow" aria-hidden="true">›</span></button>`}
+function hm12Groups(){let d=daily(today());return [ ['Günlük yolculuk',[
+ ['guide','Harmonia Rehber','Yapay zekâ ile konuş',2],['calendar','Takvim','Ajanda ve etkinlikler',18],['daily','Günün ritüeli',d.r[0],6],['oracle','Kehanet destesi','Günde 3 bitki kartı',0],['flora','Flora Mundi',flora.length+' bitki',4],['recipes','Bitkisel tarifler','Çaylar ve atölyeler',6],['natal','Doğum haritam','Kişisel astroloji',19],['sky','Gökyüzü','Ay ve gezegenler',19],['ayurveda','Ayurveda','Bilgi ve tarifler',21],['breath','Nefes stüdyosu','30 pratik',9],['meditation','Meditasyon müzikleri','Harmonia Sounds',14],['rituals','Ritüel atlası','Tüm ritüeller',15]]],['Kadim bilgi kütüphanesi',[
+ ['alchemy','Okült simya','Bitki ve madenler',15],['sedir','Paul Sédir','Okült botanik',5],['theosophy','Teozofi','Doğa ve bilinç',8],['stone','Stone Mundi','Taşlar ve mineraller',3],['tarot','Botanik tarot','78 klasik kart',1],['atlas','Tabula Naturae','Bağlantılar atlası',4],['fourth','Dördüncü Yol','Günlük öğreti',7],['grimoire','Grimoire','Ezoterik kavramlar',12]]],['Kişisel alan',[
+ ['game','Gizli Bahçe','Oyna ve puan kazan',6],['sync','Eşzamanlılık','Gözlem günlüğü',7],['profile','Günlüğüm','Notlar ve favoriler',3],['reminders','Hatırlatmalar','Ses ve uyarılar',8],['language','Dil seçimi','10 dil seçeneği',12],['instagram','Instagram','Harmonia Mundi',0],['searchall','Kütüphanede ara','Bütün arşiv',0],['owner','Marka editörü','Yayın yönetimi',0]]]]}
+function hm12Menus(){return hm12Groups().map(([title,items])=>`<section class="hm12-section"><h2>${title}</h2><div class="hm12-grid">${items.map(hm12Tile).join('')}</div></section>`).join('')}
+home=function(){let s=today(),t=allTracks()[mod(serial(s),allTracks().length)];return v8Header()+`<div class="hm11-date">${esc(label(s))} · İstanbul</div><section class="hm12-welcome"><span>Doğanın görünmeyen bilgeliği.</span><button data-go="searchall" aria-label="Kütüphanede ara">${hm12Icon('searchall',0)}</button></section>`+hm12Menus()+`<article class="card"><div class="eyebrow">Günün müziği</div><h3>${esc(t.title)}</h3><p>${esc(t.artist)}</p><button class="plain" data-go="meditation">Dinle ›</button></article><article class="card hm11-dayart"><div class="eyebrow">Günün botanik kompozisyonu</div>${v9landscape(s)}</article>${v9fourth(s)}${v9note(s)}`};
+explore=function(){return head('Keşfet')+hm12Menus()};

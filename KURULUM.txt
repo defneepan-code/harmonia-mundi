@@ -1,7 +1,9 @@
-HARMONIA MUNDI · Flower Essences · V7
-Kurulum: ZIP dosyasını aç, içindeki dosyaları GitHub projesinin main dalına yükle. Klasör değil, dosyaların kendisi. Commit changes. Pages yayını tamamlanınca Safari'de aç. Ana ekran simgesi değişmediyse eski kısayolu kaldırıp yeniden ekle (önce kişisel kayıtları yedekle).
-Mevcut kişisel verileri korumak için tarayıcı verilerini temizleme. owner-content.json dosyanı daha önce düzenlediysen üzerine yazma; mevcut dosyanı koru.
-Yeni bölümler: Okült Simya, Paul Sédir, Teozofi ve Bitkiler, Astrum Mundi. 40 kaynaklı kısa not, günlük dönüşümlü. Paul Sédir bölümü tam kitabın çevirisi değildir. Tarihsel öğretiler bilimsel veya tıbbi öneri değildir.
-Gökyüzü: 2026–2032, İstanbul 12:00, tropikal jeosantrik zodyak, Placidus evleri. Gezegen konumları Moshier/Swiss Ephemeris ile önceden hesaplanmıştır. Yorumlar semboliktir.
-V6 ajanda, fotoğraf bağlantıları, sanatçı müzikleri, yerel rehber ve GitHub yayın yetkisi korunmuştur. Gerçek iPhone'da kilit ekranı uyarıları için Apple Takvim aktarımı gerekir. İnternet fotoğraf ve müzik bağlantıları için gereklidir.
-Yeni kategori ekleme: owner-content.json içinde cat değeri alchemy, sedir veya theosophy olabilir; detail kaynak/bölüm, url https kaynak adresi, title başlık, body içerik. Yalnız GitHub yazma yetkisine sahip hesap yayımlayabilir. Kişisel verileri public repoya koyma.
+HARMONIA MUNDI — Flower Essences / V11 Arcana Botanica
+
+1. ZIP dosyasını açın; içindeki dosyaları GitHub main dalının kök dizinine yükleyin. ZIP dosyasının kendisini yüklemeyin.
+2. Mevcut owner-content.json dosyasını silmeyin. Bu paket onu değiştirmez.
+3. Commit changes ve GitHub Pages yayınının tamamlanması.
+4. Safari: https://defneepan-code.github.io/harmonia-mundi/
+5. Ana ekran simgesi eski görünüyorsa kişisel kayıtları yedekleyip yeniden ana ekrana ekleyin.
+
+V11: 36 bitki kehanet kartı, ayrı 78 klasik tarot kartı; iki ayrı günlük üç kart açılımı. Yerel cihaz kaydı; depolama silinirse seçim sıfırlanabilir. Kart yorumları semboliktir. 3 detaylı illüstrasyon ve stilize vektör çizimleri. AI için önceki V9 sunucu kurulumu ayrıca gerekir.

@@ -4,7 +4,7 @@ class E{constructor(id){this.id=id;this.value='';this.innerHTML='';this.textCont
  querySelector(sel){return sel==='.pagehead'?new E('pagehead'):null} after(){} prepend(){} insertAdjacentHTML(_,html){this.innerHTML+=html} setAttribute(){} removeAttribute(){}}
 const get=id=>{if(!map.has(id))map.set(id,new E(id));return map.get(id)};
 const doc={getElementById:get,querySelector:s=>s.startsWith('#')?get(s.slice(1)):null,querySelectorAll:()=>[],addEventListener:(n,f)=>(listeners[n]??=[]).push(f),createElement:()=>new E(''),hidden:false,visibilityState:'visible',documentElement:{setAttribute(){},style:{setProperty(){}}},body:new E('body')};
-const c=vm.createContext({document:doc,navigator:{},window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{protocol:'http:'},setInterval:()=>0,setTimeout,clearTimeout,clearInterval,console,URL,crypto:global.crypto,fetch:async()=>({ok:true,json:async()=>({version:1,records:[]})}),Date,Intl,TextEncoder,AbortController,Blob});
+const c=vm.createContext({document:doc,navigator:{},window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{protocol:'http:'},setInterval:()=>0,setTimeout,clearTimeout,clearInterval,console,URL,crypto:global.crypto,fetch:async()=>({ok:true,json:async()=>({version:1,records:[]})}),Date,Intl,TextEncoder,AbortController,Blob,atob:global.atob});
 const run=s=>vm.runInContext(s,c);
 for(const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)){const src=m[1].match(/src="([^"]+)"/)?.[1];if(src)run(fs.readFileSync(src.split('?')[0],'utf8'));else if(!m[2].includes("render('home');loadOfficial()"))run(m[2]);}
 run("render('home')");assert.match(get('app').innerHTML,/HARMONIA MUNDI/i);
@@ -49,20 +49,53 @@ assert.match(get('v9atlasresult').innerHTML,/Fransızca özgün metin/);
 a=query('Zeytin','alchemy');assert.ok(parseInt(a.status)>=2);
 assert.ok(run("v9records('zeytin ay jüpiter')").some(r=>/Zeytin/i.test(r.title)));
 
-console.log('All catalogue integration tests passed');
+// V16: real ephemeris, optional local-only natal data and source-backed plant links.
+run("render('personalritual')");
+assert.match(get('app').innerHTML,/Günün kişisel ritmi/);
+const change=(id,value,checked)=>{const target={id,value,checked,dataset:{}};for(const fn of listeners.change)fn({target});return get('hm16result').innerHTML};
+for(const [date,planet] of [['2026-12-13','Güneş'],['2026-12-14','Ay'],['2026-12-15','Mars'],['2026-12-16','Merkür'],['2026-12-17','Jüpiter'],['2026-12-18','Venüs'],['2026-12-19','Satürn']]){
+ const markup=change('hm16date',date);
+ assert.match(markup,/İstanbul · 12.00/);
+ assert.match(markup,/eşleştirmesi kapalı/);
+ assert.match(markup,new RegExp(planet+' · Günün klasik gezegen teması'));
+ assert.match(markup,/Tarihsel karşılık · Agrippa/);
+ assert.match(markup,/data-plant=/);
+}
+let m=change('hm16date','2026-12-16');
+assert.match(m,/Mercanköşk/);
+assert.equal(change('hm16date','2026-02-30'),m);
+assert.equal(change('hm16date','2033-01-01'),m);
+m=change('hm16personal','',true);
+assert.match(m,/kayıtlı doğum haritası yok/);
+run("v8Natal={date:'1990-06-15',time:'12:30',city:'İstanbul',unknown:true}");
+m=change('hm16date','2026-12-16');assert.match(m,/Doğum saati bilinmediği/);
+run("v8Natal.unknown=false");
+m=change('hm16date','2026-12-16');
+assert.match(m,/2° tolerans içindeki en yakın/);
+assert.match(m,/tam açıdan fark/);
+assert.match(m,/Kişisel sembolik tema/);
+assert.ok(!m.includes('1990-06-15'));
+assert.ok(!JSON.stringify(run("v9records('1990-06-15')")).includes('1990-06-15'));
+change('hm16done','',true);assert.equal(JSON.parse(storage.get('hm-v16-practice-done'))['2026-12-16'],true);
+assert.match(change('hm16date','2026-12-16'),/Bu gün tamamlandı/);
+change('hm16done','',false);assert.equal(JSON.parse(storage.get('hm-v16-practice-done'))['2026-12-16'],undefined);
+m=change('hm16personal','',false);assert.match(m,/eşleştirmesi kapalı/);
+run("render('natal')");assert.match(get('app').innerHTML,/Kişisel ritüel rehberine geç/);
+run("render('sky')");assert.match(get('app').innerHTML,/Bu gökyüzünü kişisel rehberde incele/);
+console.log('All catalogue and personal guide integration tests passed');
 // The service worker must not clear Chronos or another Pages app's caches.
 (async()=>{
  const handlers={},deleted=[],claimed={done:false};
  const sw=vm.createContext({
   self:{registration:{scope:'https://example.github.io/harmonia-mundi/'},location:{origin:'https://example.github.io'},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{claimed.done=true}}},
   URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},
-  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
+  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
  });
  vm.runInContext(fs.readFileSync('sw.js','utf8'),sw);
  let pending;
  handlers.activate({waitUntil:p=>pending=p});
  await pending;
- assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216']);
+ assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216']);
  assert.ok(claimed.done);
  let response;
  handlers.fetch({request:{method:'GET',url:'https://example.github.io/Chronos/',mode:'navigate'},respondWith:p=>response=p});

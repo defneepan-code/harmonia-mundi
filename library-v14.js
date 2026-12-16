@@ -1,4 +1,5 @@
 /* Harmonia Mundi V14 — local public catalogue and matching for the AI guide. */
+let hmGuideCatalogue;
 (()=>{
 'use strict';
 const categories={flora:'Flora Mundi',alchemy:'Okült Simya',sedir:'Paul Sédir',theosophy:'Teozofi',recipes:'Bitkisel tarifler',rituals:'Ritüel Atlası',stone:'Stone Mundi',grimoire:'Grimoire',ayurveda:'Ayurveda',breath:'Nefes',meditation:'Müzik',tarot:'Tarot arketipleri',fourth:'Dördüncü Yol'};
@@ -19,7 +20,7 @@ function catalogue(){
  for(const cat of ['alchemy','sedir','theosophy'])hmLore(cat).forEach(x=>{
   const source=HM_SOURCES[x[2]];
   const label=x[2]==='study'?'Araştırma sorusu · doğrulanmış karşılık değildir':x[2]==='owner'?'Marka editörü':source?.name||'Arşiv notu';
-  add(cat,x[0],x[3]||'',x[1],{source:label,url:safeURL(source?.url||x[4]),kind:x[2]==='study'?'Araştırma sorusu':'Tarihsel öğreti · özet'});
+  add(cat,x[0],x[3]||'',x[1],{source:label,url:safeURL(source?.url||x[4]),kind:x[2]==='study'?'Araştırma sorusu':x[2]==='owner'?'Marka editörü notu':'Tarihsel öğreti · özet'});
  });
  HM_AYURVEDA.forEach(x=>add('ayurveda',x[0],'Geleneksel kavram',x[1]));
  HM_BREATH.forEach(x=>add('breath',x[0],x[3]+' dk',x[4]));
@@ -83,6 +84,7 @@ const previousRender=render;
 render=function(p,scroll=true){previousRender(p,scroll);if(p==='searchall')v8Search();};
 document.addEventListener('change',e=>{if(e.target.id==='hm14cat')v8Search();});
 document.addEventListener('click',e=>{if(e.target.closest('#hm14more')){shown+=24;v8Search(false);}});
+hmGuideCatalogue=function(){return catalogue().map(r=>({...r,category:categories[r.cat]||r.cat}));};
 v9records=function(q){
  if(!terms(q).length)return [];
  return search(q,'',true).slice(0,8).map(({r})=>({cat:r.cat,title:r.title,body:[r.source,r.detail,r.body].filter(Boolean).join(' · ')}));

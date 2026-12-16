@@ -85,17 +85,55 @@ run("render('sky')");assert.match(get('app').innerHTML,/Bu gökyüzünü kişise
 console.log('All catalogue and personal guide integration tests passed');
 // The service worker must not clear Chronos or another Pages app's caches.
 (async()=>{
+ // V17: no network on local questions, source cards preserve original links, weak matches disclose limitations.
+ run("render('guide')");assert.match(get('app').innerHTML,/Arşivde yanıtla/);
+ assert.match(get('app').innerHTML,/id="hm17remote" disabled/);
+ let requests=[];
+ c.fetch=async(...args)=>{requests.push(args);throw new Error('unexpected network request')};
+ await run("v9ask('Paul Sédir gülün')");
+ let msg=run("v9chat.at(-1)");assert.equal(msg.mode,'local');
+ assert.ok(msg.references.some(r=>r.title==='Gül · İnisiyasyon'&&r.source.includes('Sédir')&&r.url.startsWith('https://')));
+ assert.match(get('app').innerHTML,/Kaynağı aç/);
+ await run("v9ask('zzzznonexistent')");
+ assert.match(run("v9chat.at(-1).content"),/eşleşmesi bulamadım/);
+ await run("v9ask('Gül zzzzznonexistent')");
+ assert.match(run("v9chat.at(-1).content"),/tüm kavramlarını aynı kayıtta bulamadım/);
+ await run("v9ask('Gebelikte gül çayı')");
+ assert.match(run("v9chat.at(-1).content"),/sağlık uzmanına/);
+ assert.equal(requests.length,0);
+ // Explicit online request only; verify bounded data payload, valid and invalid citations, and fallbacks.
+ run("v9token='SYNTHETIC-TEST-TOKEN';v9endpoint=v9trustedEndpoint;v9chat.push({role:'user',content:'SECRET-EARLIER-CHAT'})");
+ c.fetch=async(...args)=>{requests.push(args);return {ok:true,json:async()=>({answer:'Tarihsel bir semboldür. [K1]'})}};
+ await run("v9ask('Paul Sédir gülün',false)");
+ msg=run("v9chat.at(-1)");assert.equal(msg.mode,'ai');
+ assert.match(get('app').innerHTML,/Atıf numaraları arşivle eşleşti/);
+ assert.equal(requests.length,1);
+ const [url,opts]=requests[0];assert.equal(url,run('v9trustedEndpoint'));assert.equal(opts.redirect,'error');
+ const payload=JSON.parse(opts.body);assert.equal(payload.messages.length,1);assert.ok(payload.records.length<=6);assert.ok(payload.records[0].title.startsWith('[K1]'));
+ for(const privateVal of ['SECRET-EARLIER-CHAT','SECRET-PRIVATE-NOTE','1990-06-15','SYNTHETIC-TEST-TOKEN'])assert.ok(!opts.body.includes(privateVal));
+ c.fetch=async()=>({ok:true,json:async()=>({answer:'Uydurma kaynak. [K99]'})});
+ await run("v9ask('Paul Sédir gülün',false)");assert.match(run("v9chat.at(-1).content"),/atıfları doğrulanamadı/);
+ assert.equal(run("v9chat.at(-1).mode"),'local');assert.ok(!get('app').innerHTML.includes('Uydurma kaynak.'));
+ c.fetch=async()=>({ok:true,json:async()=>({answer:'Kaynaklı ifade [K1]\n\nKaynağı olmayan ikinci iddia.'})});
+ await run("v9ask('Paul Sédir gülün',false)");assert.equal(run("v9chat.at(-1).mode"),'local');
+ c.fetch=async()=>{throw Error('offline')};
+ await run("v9ask('Paul Sédir gülün',false)");assert.match(run("v9chat.at(-1).content"),/geçerli yanıt alınamadı/);
+ run("v9endpoint='https://example.com/'");
+ await run("v9ask('Paul Sédir gülün',false)");assert.match(run("v9chat.at(-1).content"),/bağlantısı kullanılamıyor/);
+ run("v9endpoint=v9trustedEndpoint");
+ await run("v9ask('zzzznonexistent',false)");assert.match(run("v9chat.at(-1).content"),/AI isteği gönderilmedi: kaynak yok/);
+ console.log('All V17 local/online guide tests passed (synthetic server)');
  const handlers={},deleted=[],claimed={done:false};
  const sw=vm.createContext({
   self:{registration:{scope:'https://example.github.io/harmonia-mundi/'},location:{origin:'https://example.github.io'},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{claimed.done=true}}},
   URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},
-  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
+  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
  });
  vm.runInContext(fs.readFileSync('sw.js','utf8'),sw);
  let pending;
  handlers.activate({waitUntil:p=>pending=p});
  await pending;
- assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216']);
+ assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216']);
  assert.ok(claimed.done);
  let response;
  handlers.fetch({request:{method:'GET',url:'https://example.github.io/Chronos/',mode:'navigate'},respondWith:p=>response=p});

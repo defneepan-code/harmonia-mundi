@@ -1,0 +1,42 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8'),map=new Map(),listeners={},storage=new Map();
+class E{constructor(id){this.id=id;this.value='';this.innerHTML='';this.textContent='';this.hidden=false;this.dataset={};this.classList={toggle(){},remove(){},add(){}}}
+ querySelector(sel){return sel==='.pagehead'?new E('pagehead'):null} after(){} prepend(){} insertAdjacentHTML(_,html){this.innerHTML+=html} setAttribute(){} removeAttribute(){}}
+const get=id=>{if(!map.has(id))map.set(id,new E(id));return map.get(id)};
+const doc={getElementById:get,querySelector:s=>s.startsWith('#')?get(s.slice(1)):null,querySelectorAll:()=>[],addEventListener:(n,f)=>(listeners[n]??=[]).push(f),createElement:()=>new E(''),hidden:false,visibilityState:'visible',documentElement:{setAttribute(){},style:{setProperty(){}}},body:new E('body')};
+const c=vm.createContext({document:doc,navigator:{},window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{protocol:'http:'},setInterval:()=>0,setTimeout,clearTimeout,clearInterval,console,URL,crypto:global.crypto,fetch:async()=>({ok:true,json:async()=>({version:1,records:[]})}),Date,Intl,TextEncoder,AbortController,Blob});
+const run=s=>vm.runInContext(s,c);
+for(const m of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)){const src=m[1].match(/src="([^"]+)"/)?.[1];if(src)run(fs.readFileSync(src.split('?')[0],'utf8'));else if(!m[2].includes("render('home');loadOfficial()"))run(m[2]);}
+run("render('home')");assert.match(get('app').innerHTML,/HARMONIA MUNDI/i);
+run("render('searchall')");assert.match(get('app').innerHTML,/Bibliotheca Naturae/);
+function query(q,k=''){get('v8allq').value=q;get('hm14cat').value=k;run('v8Search()');return {status:get('hm14status').textContent,markup:get('v8allresults').innerHTML}}
+let a=query('');console.log('catalogue',a.status);assert.ok(parseInt(a.status)>250);assert.equal((a.markup.match(/hm14-record/g)||[]).length,24);run('v8Search(false)');assert.match(a.markup,/hm14more/);
+a=query('gül venüs');console.log('gül venüs',a.status);assert.ok(parseInt(a.status)>0);
+a=query('Paul Sédir','sedir');console.log('sedir',a.status);assert.ok(parseInt(a.status)>0);assert.match(a.markup,/Kaynağı incele/);
+a=query('lavanta','flora');console.log('flora',a.status);assert.match(a.markup,/data-plant=/);
+a=query('zzzznonexistent');assert.match(a.status,/0 kayıt/);assert.match(a.markup,/eşleşme bulunamadı/);
+a=query('lavanta','recipes');console.log('recipes',a.status);assert.ok(parseInt(a.status)>0);assert.match(a.markup,/data-v8recipe=/);
+const records=run("v9records('Paul Sédir bitkiler')");console.log('AI records',records.map(x=>x.title));assert.ok(records.length&&records.length<=8);assert.ok(records.some(x=>x.cat==='sedir'));assert.deepEqual(Array.from(run("v9records('ve bir nedir')")),[]);
+run("notes['2026-12-15']='SECRET-PRIVATE-NOTE'");assert.ok(!JSON.stringify(run("v9records('SECRET-PRIVATE-NOTE')")).includes('SECRET-PRIVATE-NOTE'));
+console.log('All catalogue integration tests passed');
+// The service worker must not clear Chronos or another Pages app's caches.
+(async()=>{
+ const handlers={},deleted=[],claimed={done:false};
+ const sw=vm.createContext({
+  self:{registration:{scope:'https://example.github.io/harmonia-mundi/'},location:{origin:'https://example.github.io'},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{claimed.done=true}}},
+  URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},
+  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
+ });
+ vm.runInContext(fs.readFileSync('sw.js','utf8'),sw);
+ let pending;
+ handlers.activate({waitUntil:p=>pending=p});
+ await pending;
+ assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213']);
+ assert.ok(claimed.done);
+ let response;
+ handlers.fetch({request:{method:'GET',url:'https://example.github.io/Chronos/',mode:'navigate'},respondWith:p=>response=p});
+ assert.equal(response,undefined);
+ handlers.fetch({request:{method:'GET',url:'https://example.github.io/harmonia-mundi/',mode:'navigate'},respondWith:p=>response=p});
+ assert.equal(await (await response).text(),'offline shell');
+ console.log('All service-worker isolation tests passed');
+})().catch(e=>{console.error(e);process.exitCode=1});

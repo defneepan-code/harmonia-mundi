@@ -18,6 +18,37 @@ a=query('zzzznonexistent');assert.match(a.status,/0 kayıt/);assert.match(a.mark
 a=query('lavanta','recipes');console.log('recipes',a.status);assert.ok(parseInt(a.status)>0);assert.match(a.markup,/data-v8recipe=/);
 const records=run("v9records('Paul Sédir bitkiler')");console.log('AI records',records.map(x=>x.title));assert.ok(records.length&&records.length<=8);assert.ok(records.some(x=>x.cat==='sedir'));assert.deepEqual(Array.from(run("v9records('ve bir nedir')")),[]);
 run("notes['2026-12-15']='SECRET-PRIVATE-NOTE'");assert.ok(!JSON.stringify(run("v9records('SECRET-PRIVATE-NOTE')")).includes('SECRET-PRIVATE-NOTE'));
+
+// Rebuilt atlas: distinct source-backed historical attributions, no fabricated species link.
+run("render('atlas')");
+assert.match(get('app').innerHTML,/Okült botanik atlası/);
+assert.match(get('v9atlasresult').innerHTML,/Gül · İnisiyasyon/);
+assert.match(get('v9atlasresult').innerHTML,/Rosier/);
+assert.match(get('v9atlasresult').innerHTML,/doğrulanmış bir gezegen bağlantısı bulunmuyor/);
+run("v9atlasIndex=flora.findIndex(x=>x[0]==='Zeytin');v9AtlasFill()");
+assert.match(get('v9atlasresult').innerHTML,/☽ Ay/);
+assert.match(get('v9atlasresult').innerHTML,/♃ Jüpiter/);
+assert.match(get('v9atlasresult').innerHTML,/Minerva/);
+run("v9atlasIndex=flora.findIndex(x=>x[0]==='Kadife çiçeği');v9AtlasFill()");
+assert.match(get('v9atlasresult').innerHTML,/doğrulanmış bir gezegen bağlantısı bulunmuyor/);
+run("v9atlasIndex=flora.findIndex(x=>x[0]==='Karanfil');v9AtlasFill()");
+assert.match(get('v9atlasresult').innerHTML,/doğrulanmış bir gezegen bağlantısı bulunmuyor/);
+const modeButton={dataset:{hm15mode:'planet'},hasAttribute:()=>false};
+for(const fn of listeners.click)fn({target:{closest:s=>s==='button'?modeButton:null}});
+assert.match(get('app').innerHTML,/hm15planet/);
+assert.match(get('v9atlasresult').innerHTML,/Altın/);
+assert.match(get('v9atlasresult').innerHTML,/modern bir türle özdeşleştirilmedi|Dianthus caryophyllus/);
+for(const fn of listeners.change)fn({target:{id:'hm15planet',value:'5',dataset:{}}});
+assert.match(get('v9atlasresult').innerHTML,/Venüs/);
+assert.match(get('v9atlasresult').innerHTML,/Zümrüt/);
+assert.match(get('v9atlasresult').innerHTML,/özdeşleştirilmedi/);
+for(const fn of listeners.click)fn({target:{closest:s=>s==='button'?{dataset:{hm15mode:'sedir'},hasAttribute:()=>false}:null}});
+assert.match(get('app').innerHTML,/16 maddede/);
+assert.match(get('v9atlasresult').innerHTML,/Rosier/);
+assert.match(get('v9atlasresult').innerHTML,/Fransızca özgün metin/);
+a=query('Zeytin','alchemy');assert.ok(parseInt(a.status)>=2);
+assert.ok(run("v9records('zeytin ay jüpiter')").some(r=>/Zeytin/i.test(r.title)));
+
 console.log('All catalogue integration tests passed');
 // The service worker must not clear Chronos or another Pages app's caches.
 (async()=>{
@@ -25,13 +56,13 @@ console.log('All catalogue integration tests passed');
  const sw=vm.createContext({
   self:{registration:{scope:'https://example.github.io/harmonia-mundi/'},location:{origin:'https://example.github.io'},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{claimed.done=true}}},
   URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},
-  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
+  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
  });
  vm.runInContext(fs.readFileSync('sw.js','utf8'),sw);
  let pending;
  handlers.activate({waitUntil:p=>pending=p});
  await pending;
- assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213']);
+ assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216']);
  assert.ok(claimed.done);
  let response;
  handlers.fetch({request:{method:'GET',url:'https://example.github.io/Chronos/',mode:'navigate'},respondWith:p=>response=p});

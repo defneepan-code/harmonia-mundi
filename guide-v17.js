@@ -52,6 +52,7 @@ function action(r){
  if(r.cat==='flora'&&Number.isInteger(r.index))return 'data-plant="'+r.index+'"';
  if(r.cat==='flora'&&r.customId)return 'data-plant-custom="'+esc(r.customId)+'"';
  if(r.cat==='recipes'&&Number.isInteger(r.index))return 'data-v8recipe="'+r.index+'"';
+ if(r.cat==='fontes'&&Number.isInteger(r.index))return 'data-hm21open="'+r.index+'"';
  return 'data-go="'+esc(r.cat)+'"';
 }
 function sourceCard(r){
@@ -62,7 +63,7 @@ function localResponse(data,reason=''){
  const msg=data.refs.length
   ?(data.partial?'Sorunun tüm kavramlarını aynı kayıtta bulamadım. En yakın ilgili kayıtlar aşağıda; bunlardan kesin bir ilişki çıkarılmaz.':'Arşivde soruyla eşleşen kayıtları buldum. Aşağıdaki kaynakları açarak metni ve tarihsel atfı inceleyebilirsin.')
   :'Bu soruya ait açık bir arşiv eşleşmesi bulamadım. Daha özel bir bitki, gezegen, yazar veya kavram adıyla tekrar ara.';
- const preview=!data.partial?data.refs.filter(r=>['flora','alchemy','sedir','theosophy','stone','fourth'].includes(r.cat)).slice(0,2).map(r=>'['+r.id+'] '+r.title+' — '+(r.body.length<=400?r.body:r.body.slice(0,400).replace(/\s+\S*$/,'')+'…')):[];
+ const preview=!data.partial?data.refs.filter(r=>['flora','alchemy','sedir','theosophy','stone','fourth','fontes'].includes(r.cat)).slice(0,2).map(r=>'['+r.id+'] '+r.title+' — '+(r.body.length<=400?r.body:r.body.slice(0,400).replace(/\s+\S*$/,'')+'…')):[];
  return {role:'assistant',mode:'local',content:[reason,msg,...preview].filter(Boolean).join('\n\n'),references:data.refs};
 }
 function hasCitations(answer,refs){

@@ -1,0 +1,11 @@
+{
+  "appId": "com.harmoniamundi.floweressences",
+  "appName": "Harmonia Mundi",
+  "webDir": "www",
+  "server": { "hostname": "localhost", "androidScheme": "https", "iosScheme": "capacitor" },
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "automatic" },
+  "plugins": {
+    "LocalNotifications": { "smallIcon": "ic_stat_harmonia" }
+  }
+}

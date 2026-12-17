@@ -189,7 +189,26 @@ assert.match(run("entries('stone','Serüzit')"),/Cerussite/);
 run("render('home')");get('hm20q').value='Moldavit';
 for(const fn of listeners.submit||[])fn({target:{id:'hm20-search',dataset:{}},preventDefault(){}});
 assert.equal(run('page'),'searchall');assert.equal(get('v8allq').value,'Moldavit');assert.match(get('v8allresults').innerHTML,/Moldavit/);
+
 console.log('All V20 discovery navigation tests passed');
+// V24: onboarding/privacy routes, backup validation, credential isolation and notification planning.
+run("render('home')");assert.match(get('app').innerHTML,/Telefonuna Harmonia Mundi’yi kur/);
+run("render('install')");assert.match(get('app').innerHTML,/Ana Ekrana Ekle/);assert.match(get('app').innerHTML,/hm24share/);
+run("render('privacy')");assert.match(get('app').innerHTML,/Cloudflare/);assert.match(get('app').innerHTML,/privacy.html/);
+run("render('data')");assert.match(get('app').innerHTML,/Yedek şifrelenmez/);
+storage.set('hm-journal',JSON.stringify({'2026-12-17':'my-diary'}));storage.set('hm-favorites',JSON.stringify({'plant-01':'Gül'}));storage.set('hm-v9-device-access',JSON.stringify({token:'DO-NOT-EXPORT'}));storage.set('hm-v8-natal',JSON.stringify({date:'1980-01-01'}));
+let backup=run('HM_MOBILE24.collect(localStorage)');
+assert.match(backup,/my-diary/);assert.match(backup,/Gül/);assert.doesNotMatch(backup,/DO-NOT-EXPORT|1980-01-01|hm-v9-device-access/);
+c.backup=backup;const decoded=run('HM_MOBILE24.decode(backup)');assert.equal(decoded.length,2);
+assert.throws(()=>run('HM_MOBILE24.decode(JSON.stringify({format:"harmonia-mundi-backup",version:1,data:{"hm-v9-device-access":{token:"x"}}}))'),/geçersiz/);
+assert.throws(()=>run('HM_MOBILE24.decode(JSON.stringify({format:"harmonia-mundi-backup",version:1,data:{"hm-journal":{"bad-date":"x"}}}))'),/geçersiz/);
+storage.set('hm-journal','{}');run('HM_MOBILE24.restore(localStorage,HM_MOBILE24.decode(backup))');assert.match(storage.get('hm-journal'),/my-diary/);assert.match(storage.get('hm-v9-device-access'),/DO-NOT-EXPORT/);storage.delete('hm-v9-device-access');
+// Schedule absolute Istanbul time; native permissions are requested only by a button, not at startup.
+let schedule=run("HM_MOBILE24.planned(new Date(today()+'T00:00:00+03:00'))");
+assert.ok(schedule.length>0&&schedule.length<=56);assert.ok(schedule.every(n=>n.id>=240000&&n.id<240200&&n.at.endsWith('Z')));
+assert.equal(new Set(schedule.map(n=>n.id)).size,schedule.length);
+console.log('All V24 install, privacy, backup and notification plan tests passed');
+
 
 
 // The service worker must not clear Chronos or another Pages app's caches.
@@ -280,13 +299,13 @@ console.log('All V20 discovery navigation tests passed');
  const sw=vm.createContext({
   self:{registration:{scope:'https://example.github.io/harmonia-mundi/'},location:{origin:'https://example.github.io'},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{claimed.done=true}}},
   URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},
-  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217','hm-flower-v23-lumen-20261217'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
+  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217','hm-flower-v23-lumen-20261217','hm-flower-v24-mobile-20261217'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
  });
  vm.runInContext(fs.readFileSync('sw.js','utf8'),sw);
  let pending;
  handlers.activate({waitUntil:p=>pending=p});
  await pending;
- assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217']);
+ assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217','hm-flower-v23-lumen-20261217']);
  assert.ok(claimed.done);
  let response;
  handlers.fetch({request:{method:'GET',url:'https://example.github.io/Chronos/',mode:'navigate'},respondWith:p=>response=p});

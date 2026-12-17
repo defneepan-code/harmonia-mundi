@@ -1,0 +1,80 @@
+name: Harmonia Mundi mobile beta
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/**'
+      - 'mobile-v24.js'
+      - 'index.html'
+      - 'sw.js'
+      - '.github/workflows/mobile-beta.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: harmonia-mobile-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test web application
+        run: node tests/library-v14.test.cjs
+      - name: Prepare embedded Android app
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npm run android
+      - name: Build unsigned test release bundle and debug APK
+        working-directory: mobile/android
+        run: ./gradlew --no-daemon assembleDebug bundleRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Harmonia-Mundi-Android-test
+          path: |
+            mobile/android/app/build/outputs/apk/debug/app-debug.apk
+            mobile/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Prepare embedded iOS app without signing credentials
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          npm run ios
+      - name: Build iOS Simulator app (not an App Store archive)
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/hm-ios-build CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent /tmp/hm-ios-build/Build/Products/Debug-iphonesimulator/App.app /tmp/Harmonia-Mundi-iOS-Simulator.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Harmonia-Mundi-iOS-Simulator
+          path: /tmp/Harmonia-Mundi-iOS-Simulator.zip
+          if-no-files-found: error
+          retention-days: 14

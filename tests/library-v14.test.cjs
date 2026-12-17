@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8'),map=new Map(),listeners={},storage=new Map();
-class E{constructor(id){this.id=id;this.value='';this.innerHTML='';this.textContent='';this.hidden=false;this.dataset={};this.classList={toggle(){},remove(){},add(){}}}
- querySelector(sel){return sel==='.pagehead'?new E('pagehead'):null} after(){} prepend(){} insertAdjacentHTML(_,html){this.innerHTML+=html} setAttribute(){} removeAttribute(){}}
+class E{constructor(id){this.id=id;this.value='';this.innerHTML='';this.textContent='';this.hidden=false;this.isConnected=true;this.dataset={};this.classList={toggle(){},remove(){},add(){}}}
+ querySelector(sel){return sel==='.pagehead'?new E('pagehead'):null} querySelectorAll(){return []} after(){} prepend(){} insertAdjacentHTML(_,html){this.innerHTML+=html} setAttribute(){} removeAttribute(){}}
 const get=id=>{if(!map.has(id))map.set(id,new E(id));return map.get(id)};
 const doc={getElementById:get,querySelector:s=>s.startsWith('#')?get(s.slice(1)):null,querySelectorAll:()=>[],addEventListener:(n,f)=>(listeners[n]??=[]).push(f),createElement:()=>new E(''),hidden:false,visibilityState:'visible',documentElement:{setAttribute(){},style:{setProperty(){}}},body:new E('body')};
 const c=vm.createContext({document:doc,navigator:{},window:{addEventListener(){},scrollTo(){}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},location:{protocol:'http:'},setInterval:()=>0,setTimeout,clearTimeout,clearInterval,console,URL,crypto:global.crypto,fetch:async()=>({ok:true,json:async()=>({version:1,records:[]})}),Date,Intl,TextEncoder,AbortController,Blob,atob:global.atob});
@@ -116,6 +116,19 @@ a=query('Moldavit','stone');assert.match(a.markup,/data-hm19open="stone:/);asser
 a=query('Panspermia','rituals');assert.match(a.markup,/data-hm19open="rituals:/);assert.match(a.markup,/Oxford Classical Dictionary/);
 console.log('All V19 expanded catalogue and filtering tests passed');
 
+// V20: discovery navigation preserves all previous routes and all existing records.
+run("render('home')");assert.match(get('app').innerHTML,/hm20-hero/);assert.match(get('app').innerHTML,/202 tarif/);assert.match(get('app').innerHTML,/147 kayıt/);assert.match(get('app').innerHTML,/Harmonia AI/);
+run("render('explore')");for(const g of run('hm12Groups().flatMap(g=>g[1])'))assert.ok(get('app').innerHTML.includes('data-go="'+g[0]+'"')||(g[0]==='searchall'&&get('app').innerHTML.includes('hm20-search')),g[0]);
+assert.match(get('app').innerHTML,/data-go="personalritual"/);
+run("render('stone')");assert.equal((get('app').innerHTML.match(/data-hm20photo=/g)||[]).length,147);
+assert.match(run("entries('stone','Moldavit')"),/Moldavite/);
+assert.match(run("entries('stone','Serüzit')"),/Cerussite/);
+run("render('home')");get('hm20q').value='Moldavit';
+for(const fn of listeners.submit||[])fn({target:{id:'hm20-search',dataset:{}},preventDefault(){}});
+assert.equal(run('page'),'searchall');assert.equal(get('v8allq').value,'Moldavit');assert.match(get('v8allresults').innerHTML,/Moldavit/);
+console.log('All V20 discovery navigation tests passed');
+
+
 // The service worker must not clear Chronos or another Pages app's caches.
 (async()=>{
  // V17: no network on local questions, source cards preserve original links, weak matches disclose limitations.
@@ -185,17 +198,30 @@ console.log('All V19 expanded catalogue and filtering tests passed');
  c.localStorage.setItem=setItem;
  await tap('hm18forget');assert.equal(run('v9token'),'');
  console.log('All V18 save and connectivity tests passed (synthetic server)');
+
+ // V20 photo search: consent via button, named source, license safeguards, offline fallback.
+ const photoBox=get('hm20-photo-0'),photoRequests=[];
+ const photoPage=(title,url,license='CC BY-SA 4.0')=>({title,imageinfo:[{mime:'image/jpeg',thumburl:url,descriptionurl:'https://commons.wikimedia.org/wiki/File:Rose_quartz.jpg',extmetadata:{LicenseShortName:{value:license},Artist:{value:'<b>Mineral photographer</b>'},LicenseUrl:{value:'https://creativecommons.org/licenses/by-sa/4.0/'}}}]});
+ c.fetch=async(u,o)=>{photoRequests.push([u,o]);return {ok:true,json:async()=>({query:{pages:[photoPage('File:Rose quartz specimen.jpg','https://upload.wikimedia.org/test.jpg'),photoPage('File:Rose flower.jpg','https://upload.wikimedia.org/flower.jpg'),photoPage('File:Rose quartz untrusted.jpg','https://evil.example/a.jpg'),photoPage('File:Rose quartz restricted.jpg','https://upload.wikimedia.org/restricted.jpg','CC BY-NC 4.0')]}})}};
+ const photoClick=()=>listeners.click.at(-1)({target:{closest:s=>s==='button[data-hm20photo]'?{dataset:{hm20photo:'0'}}:null}});
+ photoClick();await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(photoRequests.length,1);assert.equal(photoRequests[0][1].credentials,'omit');
+ assert.match(photoBox.innerHTML,/Mineral photographer/);assert.match(photoBox.innerHTML,/CC BY-SA 4.0/);
+ assert.doesNotMatch(photoBox.innerHTML,/flower\.jpg|evil\.example|restricted\.jpg/);
+ c.fetch=async()=>{throw Error('offline')};photoClick();await new Promise(resolve=>setImmediate(resolve));assert.match(photoBox.innerHTML,/ulaşılamıyor/);
+ console.log('All V20 visual archive tests passed (synthetic Wikimedia response)');
+
  const handlers={},deleted=[],claimed={done:false};
  const sw=vm.createContext({
   self:{registration:{scope:'https://example.github.io/harmonia-mundi/'},location:{origin:'https://example.github.io'},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{claimed.done=true}}},
   URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},
-  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
+  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
  });
  vm.runInContext(fs.readFileSync('sw.js','utf8'),sw);
  let pending;
  handlers.activate({waitUntil:p=>pending=p});
  await pending;
- assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217']);
+ assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217']);
  assert.ok(claimed.done);
  let response;
  handlers.fetch({request:{method:'GET',url:'https://example.github.io/Chronos/',mode:'navigate'},respondWith:p=>response=p});

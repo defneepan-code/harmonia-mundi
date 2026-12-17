@@ -7,3 +7,6 @@ HARMONIA MUNDI — Flower Essences / V11 Arcana Botanica
 5. Ana ekran simgesi eski görünüyorsa kişisel kayıtları yedekleyip yeniden ana ekrana ekleyin.
 
 V11: 36 bitki kehanet kartı, ayrı 78 klasik tarot kartı; iki ayrı günlük üç kart açılımı. Yerel cihaz kaydı; depolama silinirse seçim sıfırlanabilir. Kart yorumları semboliktir. 3 detaylı illüstrasyon ve stilize vektör çizimleri. AI için önceki V9 sunucu kurulumu ayrıca gerekir.
+
+
+V18 (17 Aralık 2026) — Harmonia Rehber: AI bağlantı adresi sabittir. Yeni erişim kodunu AI bağlantı ayarlarına gir. Kendi telefonunda hatırla seçeneğini işaretle ve Bağlantıyı kaydet ve doğrula düğmesine bas. Doğrulama mesajı, sunucu kodunun eşleşip eşleşmediğini ve cihazda kaydedilip kaydedilmediğini ayırır. Kod hiçbir zaman GitHub'a yazılmaz. Kalıcı depolama engelliyse kod yalnızca oturumda kalabilir. Mevcut uygulamayı silmeden yenile.

@@ -23,7 +23,7 @@ function lookup(q){
  const terms=queryTerms(q);
  if(!terms.length)return {terms,refs:[],partial:false};
  const recipeIntent=/\b(tarif\w*|cay\w*|tutsu\w*|mist|demleme|hazirlan\w*)\b/.test(normText(q));
- const scienceIntent=/\b(bilimsel|arastirma\w*|titresim\w*|ultrason\w*|frekans\w*|hz|biyofoton\w*|kalsiyum|elektriksel|mekanik|mikoriza|nektar|sinir\w*)\b/.test(normText(q));
+ const scienceIntent=/\b(bilimsel|arastirma\w*|titresim\w*|ultrason\w*|frekans\w*|hz|biyofoton\w*|kuantum\w*|fotosentez\w*|kryptokrom\w*|kriptokrom\w*|fitokrom\w*|sirkadiyen|manyetik|kalsiyum|elektriksel|mekanik|mikoriza|nektar|sinir\w*)\b/.test(normText(q));
  const rows=hmGuideCatalogue().filter(r=>r.kind!=='Araştırma sorusu'&&(recipeIntent||r.cat!=='recipes')).map(r=>{
   const title=words(r.title),detail=words([r.detail,r.source||'',r.category].join(' ')),body=words(r.body);
   let hit=0,score=0,anchor=0;

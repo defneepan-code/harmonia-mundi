@@ -83,6 +83,39 @@ m=change('hm16personal','',false);assert.match(m,/eşleştirmesi kapalı/);
 run("render('natal')");assert.match(get('app').innerHTML,/Kişisel ritüel rehberine geç/);
 run("render('sky')");assert.match(get('app').innerHTML,/Bu gökyüzünü kişisel rehberde incele/);
 console.log('All catalogue and personal guide integration tests passed');
+// V19: expanded content, old favorite keys, direct record links, and source-aware search.
+assert.equal(run('HM_RECIPES.filter(x=>x.occult).length'),54);
+assert.equal(run('HM_RECIPES.length'),202);
+assert.equal(run('rituals.length'),155);
+assert.equal(run('HM_V19_META.rituals.size'),40);
+assert.equal(run('stone.length'),147);
+assert.equal(run('HM_V19_META.stone.size'),147);
+assert.equal(run('stone[0][0]'),'Pembe kuvars');
+assert.equal(run('stone[135][0]'),'Lepidolitli pegmatit');
+assert.equal(run('rituals[0][0]'),'Güneşin aynası');
+assert.ok(run('HM_RECIPES.filter(x=>x.occult).every(x=>x.steps&&x.ingredients&&x.heritage&&x.source&&x.safety)'));
+assert.ok(run('stone.every((x,i)=>HM_V19_META.stone.get(i)?.url&&x[2].includes("Harmonia yorumu"))'));
+assert.equal(run('new Set(stone.map(x=>x[0])).size'),147);
+assert.equal(run('new Set(HM_RECIPES.filter(x=>x.occult).map(x=>x.title)).size'),54);
+run("render('recipes')");get('v8recipeq').value='';get('v8recipecat').value='occult';run('v8RecipeList()');
+assert.match(get('v8recipeList').innerHTML,/54 sonuç/);
+assert.match(get('v8recipeList').innerHTML,/Sol Invictus/);
+assert.match(get('v8recipeList').innerHTML,/Kaynağı incele/);
+get('v8recipeq').value='Solis Agrippa';run('v8RecipeList()');assert.match(get('v8recipeList').innerHTML,/Solis · Agrippa/);
+get('v8recipecat').value='';get('v8recipeq').value='';
+run("render('stone')");assert.match(get('app').innerHTML,/147 kayıt/);
+assert.match(get('app').innerHTML,/hm19-stone-0/);
+assert.match(run("entries('stone','serüzit')"),/kurşun/i);
+assert.match(run("entries('stone','turkuaz')"),/metmuseum/);
+get('search').value='';for(const fn of listeners.change)fn({target:{id:'hm19group',value:'Granat',dataset:{}}});
+assert.match(get('results').innerHTML,/Tsavorit/);assert.doesNotMatch(get('results').innerHTML,/Pembe kuvars/);
+run("render('rituals')");assert.match(get('app').innerHTML,/155 kayıt/);
+assert.match(run("entries('rituals','papirüs')"),/metmuseum/);
+a=query('Solis Agrippa','recipes');assert.match(a.markup,/Solis · Agrippa/);assert.match(a.markup,/Kaynağı incele/);
+a=query('Moldavit','stone');assert.match(a.markup,/data-hm19open="stone:/);assert.match(a.markup,/Mindat/);
+a=query('Panspermia','rituals');assert.match(a.markup,/data-hm19open="rituals:/);assert.match(a.markup,/Oxford Classical Dictionary/);
+console.log('All V19 expanded catalogue and filtering tests passed');
+
 // The service worker must not clear Chronos or another Pages app's caches.
 (async()=>{
  // V17: no network on local questions, source cards preserve original links, weak matches disclose limitations.
@@ -156,13 +189,13 @@ console.log('All catalogue and personal guide integration tests passed');
  const sw=vm.createContext({
   self:{registration:{scope:'https://example.github.io/harmonia-mundi/'},location:{origin:'https://example.github.io'},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{claimed.done=true}}},
   URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},
-  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
+  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
  });
  vm.runInContext(fs.readFileSync('sw.js','utf8'),sw);
  let pending;
  handlers.activate({waitUntil:p=>pending=p});
  await pending;
- assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216']);
+ assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217']);
  assert.ok(claimed.done);
  let response;
  handlers.fetch({request:{method:'GET',url:'https://example.github.io/Chronos/',mode:'navigate'},respondWith:p=>response=p});

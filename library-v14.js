@@ -15,8 +15,12 @@ function catalogue(){
   rows.push({cat,title:String(title),detail:String(detail||''),body:String(body||''),...extras});
  };
  flora.forEach((x,i)=>add('flora',x[0],x[1],x[2],{index:i}));
- HM_RECIPES.forEach((x,i)=>add('recipes',x.title,x.category,'Malzemeler: '+x.ingredients+'\nHazırlık: '+x.steps+'\n'+x.safety,{index:i}));
- for(const cat of ['rituals','stone','grimoire'])lists[cat].forEach(x=>add(cat,x[0],cat==='stone'&&x.length>2?x[1]:'',cat==='stone'&&x.length>2?x.slice(2).join(' · '):x.slice(1).join(' · ')));
+ HM_RECIPES.forEach((x,i)=>add('recipes',x.title,x.category,'Malzemeler: '+x.ingredients+'\nHazırlık: '+x.steps+'\n'+(x.heritage?'Kaynak ve bağlam: '+x.heritage+'\n':'')+x.safety,{index:i,source:x.source,url:safeURL(x.url),kind:x.kind}));
+ for(const cat of ['rituals','stone','grimoire'])lists[cat].forEach((x,i)=>{
+  const m=typeof HM_V19_META==='undefined'?null:HM_V19_META[cat]?.get(i);
+  const body=cat==='stone'&&x.length>2?x.slice(2).join(' · '):x.slice(1).join(' · ');
+  add(cat,x[0],m?.category||(cat==='stone'&&x.length>2?x[1]:''),[body,m?.heritage&&!body.includes(m.heritage)?'Kaynak ve bağlam: '+m.heritage:'',m?.safety].filter(Boolean).join('\n'),{index:i,source:m?.source,url:safeURL(m?.url),kind:m?.kind});
+ });
  for(const cat of ['alchemy','sedir','theosophy'])hmLore(cat).forEach(x=>{
   const source=HM_SOURCES[x[2]];
   const label=x[2]==='study'?'Araştırma sorusu · doğrulanmış karşılık değildir':x[2]==='owner'?'Marka editörü':source?.name||'Arşiv notu';
@@ -54,6 +58,7 @@ function action(r){
  if(r.cat==='flora'&&Number.isInteger(r.index))return 'data-plant="'+r.index+'"';
  if(r.cat==='flora'&&r.customId)return 'data-plant-custom="'+esc(r.customId)+'"';
  if(r.cat==='recipes'&&Number.isInteger(r.index))return 'data-v8recipe="'+r.index+'"';
+ if(['stone','rituals'].includes(r.cat)&&Number.isInteger(r.index))return 'data-hm19open="'+r.cat+':'+r.index+'"';
  if(categories[r.cat])return 'data-go="'+esc(r.cat)+'"';
  return '';
 }

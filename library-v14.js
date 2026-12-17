@@ -2,7 +2,7 @@
 let hmGuideCatalogue;
 (()=>{
 'use strict';
-const categories={flora:'Flora Mundi',alchemy:'Okült Simya',sedir:'Paul Sédir',theosophy:'Teozofi',recipes:'Bitkisel tarifler',rituals:'Ritüel Atlası',stone:'Stone Mundi',grimoire:'Grimoire',ayurveda:'Ayurveda',breath:'Nefes',meditation:'Müzik',tarot:'Tarot arketipleri',fourth:'Dördüncü Yol'};
+const categories={flora:'Flora Mundi',alchemy:'Okült Simya',sedir:'Paul Sédir',theosophy:'Teozofi',recipes:'Bitkisel tarifler',rituals:'Ritüel Atlası',stone:'Stone Mundi',grimoire:'Grimoire',ayurveda:'Ayurveda',breath:'Nefes',meditation:'Müzik',tarot:'Tarot arketipleri',fourth:'Dördüncü Yol',fontes:'Kadim Metinler'};
 const stop=new Set('bir ve ile icin nedir nasil ne hangi olarak bana olan mi mu bu su da de daha hakkinda ilgili bilgi bilgiye verir misin anlatir lutfen the and for what about a of in is tell me'.split(' '));
 const words=s=>normText(s).split(/[^a-z0-9]+/).filter(Boolean);
 const terms=q=>[...new Set(words(q).filter(t=>t.length>=2&&!stop.has(t)))].slice(0,12);
@@ -31,6 +31,7 @@ function catalogue(){
  allTracks().forEach(t=>add('meditation',t.title,t.artist,[t.category,t.album].filter(Boolean).join(' · ')));
  HM_TAROT.forEach(t=>add('tarot',t.name,'Sembolik arketip',[t.theme,t.word].filter(Boolean).join(' · ')));
  HM_FOURTH.forEach((x,i)=>add('fourth','Öz-gözlem notu '+(i+1),'Özgün editoryal düşünme',x));
+ if(typeof HM_FONTES21!=='undefined')HM_FONTES21.forEach((r,i)=>add('fontes',r.title,[r.group,r.author,r.locator].join(' · '),'Tarihsel kayıt: '+r.historical+'\nHarmonia okuması (editoryal yorum): '+r.reflection+'\n'+r.caution,{index:i,source:r.author+' · '+r.work+' · '+r.locator,url:safeURL(r.url),kind:r.kind}));
  // Only publicly published editor records, never journaling, birth data, or AI access codes.
  custom.filter(x=>!['alchemy','sedir','theosophy','music'].includes(x.cat)).forEach(x=>add(x.cat,x.title,x.detail,x.body,{source:'Harmonia Mundi · Marka editörü',url:safeURL(x.url),customId:x.id}));
  return rows;
@@ -59,6 +60,7 @@ function action(r){
  if(r.cat==='flora'&&r.customId)return 'data-plant-custom="'+esc(r.customId)+'"';
  if(r.cat==='recipes'&&Number.isInteger(r.index))return 'data-v8recipe="'+r.index+'"';
  if(['stone','rituals'].includes(r.cat)&&Number.isInteger(r.index))return 'data-hm19open="'+r.cat+':'+r.index+'"';
+ if(r.cat==='fontes'&&Number.isInteger(r.index))return 'data-hm21open="'+r.index+'"';
  if(categories[r.cat])return 'data-go="'+esc(r.cat)+'"';
  return '';
 }

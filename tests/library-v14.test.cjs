@@ -123,17 +123,46 @@ console.log('All catalogue and personal guide integration tests passed');
  run("v9endpoint=v9trustedEndpoint");
  await run("v9ask('zzzznonexistent',false)");assert.match(run("v9chat.at(-1).content"),/AI isteği gönderilmedi: kaynak yok/);
  console.log('All V17 local/online guide tests passed (synthetic server)');
+ // V18: actual save-button interaction, official endpoint, no inference or private data in connection check.
+ async function tap(id){const b={id,dataset:{},hasAttribute:()=>false};for(const fn of listeners.click)await fn({target:{closest:s=>s==='button'?b:null}});}
+ c.fetch=async(url,opts)=>{assert.equal(url,run('v9trustedEndpoint'));assert.deepEqual(JSON.parse(opts.body),{action:'check'});assert.equal(opts.headers.Authorization,'Bearer NEW-TEST-CODE');return {ok:true,json:async()=>({connected:true})};};
+ get('v9token').value='NEW-TEST-CODE';get('v9remember').checked=true;
+ await tap('hm18connect');
+ assert.match(get('app').innerHTML,/bu cihazda başarıyla kaydedildi/);
+ assert.match(get('app').innerHTML,/Sunucu bağlantısı doğrulandı/);
+ assert.equal(JSON.parse(storage.get('hm-v9-device-access')).token,'NEW-TEST-CODE');
+ assert.ok(!get('app').innerHTML.includes('NEW-TEST-CODE'));
+ get('v9token').value='WRONG-TEST';get('v9remember').checked=true;
+ c.fetch=async()=>({ok:false,status:401});
+ await tap('hm18connect');
+ assert.match(get('app').innerHTML,/Cloudflare ile eşleşmiyor/);
+ assert.equal(JSON.parse(storage.get('hm-v9-device-access')).token,'NEW-TEST-CODE');
+ c.fetch=async()=>{throw Error('offline')};
+ get('v9token').value='NEWER-TEST';get('v9remember').checked=false;
+ await tap('hm18connect');
+ assert.match(get('app').innerHTML,/Ağ üzerinden doğrulanamadı/);
+ assert.match(get('app').innerHTML,/yalnızca bu oturumda/);
+ assert.ok(!storage.has('hm-v9-device-access'));
+ const setItem=c.localStorage.setItem;c.localStorage.setItem=()=>{throw Error('storage disabled')};
+ get('v9token').value='SESSION-TEST';get('v9remember').checked=true;
+ c.fetch=async()=>({ok:true,json:async()=>({connected:true})});
+ await tap('hm18connect');
+ assert.match(get('app').innerHTML,/Cihaz depolaması kalıcı kayda izin vermedi/);
+ assert.equal(run('v9token'),'SESSION-TEST');
+ c.localStorage.setItem=setItem;
+ await tap('hm18forget');assert.equal(run('v9token'),'');
+ console.log('All V18 save and connectivity tests passed (synthetic server)');
  const handlers={},deleted=[],claimed={done:false};
  const sw=vm.createContext({
   self:{registration:{scope:'https://example.github.io/harmonia-mundi/'},location:{origin:'https://example.github.io'},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{claimed.done=true}}},
   URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},
-  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
+  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
  });
  vm.runInContext(fs.readFileSync('sw.js','utf8'),sw);
  let pending;
  handlers.activate({waitUntil:p=>pending=p});
  await pending;
- assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216']);
+ assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216']);
  assert.ok(claimed.done);
  let response;
  handlers.fetch({request:{method:'GET',url:'https://example.github.io/Chronos/',mode:'navigate'},respondWith:p=>response=p});

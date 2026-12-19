@@ -1,5 +1,5 @@
 /* Harmonia Mundi — Tabula Naturae: explicit historical records, not inferred affinities. */
-(()=>{
+const HM_CORRESPONDENCES27=(()=>{
 'use strict';
 const AGR='https://www.esotericarchives.com/agrippa/op1.htm';
 const SED='https://www.biodiversitylibrary.org/item/198339';
@@ -118,4 +118,5 @@ document.addEventListener('change',e=>{if(e.target.id==='hm15planet'){let i=Numb
 // Existing menu entry is retained, with a clearer description for the rebuilt atlas.
 const groups=hm12Groups;
 hm12Groups=function(){return groups().map(([title,items])=>[title,items.map(x=>x[0]==='atlas'?[x[0],x[1],'Bitki · gezegen · maden',x[3]]:x)]);};
+return Object.freeze({planets:Object.freeze(planets),sedir:Object.freeze(sedir),agrippaURL:AGR,sedirURL:originalScan});
 })();

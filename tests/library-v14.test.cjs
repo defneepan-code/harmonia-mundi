@@ -87,9 +87,38 @@ console.log('All catalogue and personal guide integration tests passed');
 run("render('home')");assert.match(get('app').innerHTML,/Bugün neye yakınsın/);assert.match(get('app').innerHTML,/Sessiz bahçe/);assert.match(get('app').innerHTML,/Keşif rotaları/);
 const v25Click=(dataset,id='')=>{const b={dataset,id,hasAttribute:()=>false};for(const fn of listeners.click)fn({target:{closest:s=>s==='button'?b:null}});};
 {v25Click({hm25Interest:'nature'});assert.equal(JSON.parse(storage.get('hm-v25-interest')),'nature');assert.match(get('hm25-recommend').innerHTML,/Bitkilerin dili/);v25Click({hm25Path:'flora'});assert.equal(run('page'),'journey');assert.match(get('app').innerHTML,/Bir bitki seç/);change('hm25step','',false);for(const f of listeners.change)f({target:{dataset:{hm25Step:'0'},checked:true}});assert.equal(JSON.parse(storage.get('hm-v25-paths')).flora[0],0);run("render('quiet')");assert.match(get('app').innerHTML,/3:00/);assert.equal(run('HM25.remaining(5000,2000)'),3);assert.equal(run('HM25.remaining(5000,6000)'),0);assert.equal(run('HM25.time(65)'), '1:05');console.log('V25 local preference, journeys and timer tests passed');}
+
+// V26 bilingual atlas, source IDs, local speech only, and navigation cancellation.
+assert.equal(run('HM26.guides.length'),8);
+assert.equal(run('HM26.studies.length'),17);
+assert.ok(run('HM26.studies.every(s=>HM_SCIENCE22[s[0]]&&s.length===4&&s.slice(1).every(Boolean))'));
+assert.equal(run('HM_SCIENCE22[41].doi'),'10.1038/s41467-025-61770-6');
+run("render('home')");assert.match(get('app').innerHTML,/data-go="audio"/);assert.match(get('app').innerHTML,/data-go="international"/);
+run("render('explore')");assert.match(get('app').innerHTML,/data-go="audio"/);
+run("render('international')");assert.match(get('hm26-results').innerHTML,/Kökler arasında milisaniyelik/);
+v25Click({hm26AtlasLang:'en'});assert.match(get('app').innerHTML,/International Botanical Atlas/);assert.match(get('hm26-results').innerHTML,/Wound signals between roots in milliseconds/);
+for(const fn of listeners.input)fn({target:{id:'hm26-search',value:'sunflower',dataset:{}}});
+assert.equal(get('hm26-count').textContent,'1 studies');assert.match(get('hm26-results').innerHTML,/How sunflowers track time/);
+for(const fn of listeners.input)fn({target:{id:'hm26-search',value:'',dataset:{}}});
+change('hm26-topic','Elektrik ve dokunma');assert.equal(get('hm26-count').textContent,'6 studies');
+change('hm26-topic','');
+run("render('audio')");assert.match(get('hm26-status').textContent,/seslendirme yok/);
+let spoken=null,cancelled=0,paused=0,resumed=0;
+c.window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+c.window.speechSynthesis={getVoices:()=>[{lang:'tr-TR',localService:false,default:true},{lang:'tr-TR',localService:true},{lang:'en-US',localService:true}],speak:u=>{spoken=u;u.onstart()},cancel:()=>{cancelled++},pause:()=>{paused++},resume:()=>{resumed++}};
+run("render('audio')");assert.match(get('hm26-status').textContent,/Cihaz içi ses hazır/);
+v25Click({},'hm26-play');assert.equal(spoken.voice.localService,true);assert.match(spoken.text,/Rahatça otur/);
+v25Click({},'hm26-pause');assert.equal(paused,1);v25Click({},'hm26-pause');assert.equal(resumed,1);
+v25Click({},'hm26-stop');assert.equal(cancelled,1);spoken.onend();assert.match(get('hm26-status').textContent,/durduruldu/);
+v25Click({hm26AudioLang:'en'});assert.match(get('app').innerHTML,/Quiet garden/);v25Click({},'hm26-play');assert.match(spoken.text,/Sit comfortably/);
+run("render('home')");assert.equal(cancelled,2);spoken.onend();
+c.window.speechSynthesis.getVoices=()=>[{lang:'tr-TR',localService:false}];run("render('audio')");assert.match(get('hm26-status').textContent,/cihaz içi ses bulunamadı/);assert.equal(get('hm26-play').disabled,true);
+delete c.window.speechSynthesis;delete c.window.SpeechSynthesisUtterance;
+console.log('All V26 audio privacy, playback controls and bilingual atlas tests passed');
+
 // V21: historical records are source-linked, searchable and read-only.
 assert.equal(run('HM_FONTES21.length'),48);
-assert.equal(run('hmGuideCatalogue().length'),1284);
+assert.equal(run('hmGuideCatalogue().length'),1287);
 assert.equal(run('new Set(HM_FONTES21.map(r=>r.id)).size'),48);
 assert.ok(run("HM_FONTES21.every(r=>r.historical&&r.reflection&&r.locator&&r.url.startsWith('https://'))"));
 run("render('home')");assert.match(get('app').innerHTML,/Kadim Metinler · 48 kaynaklı okuma/);
@@ -111,10 +140,10 @@ assert.equal(run('page'),'fontes');assert.equal(get('hm21-47').open,true);
 run("render('guide')");
 console.log('All V21 historical source library tests passed');
 // V22 scientific records: explicit limits, verified link shapes, and routes.
-assert.equal(run('HM_SCIENCE22.length'),41);
-assert.equal(run('new Set(HM_SCIENCE22.map(r=>r.id)).size'),41);
+assert.equal(run('HM_SCIENCE22.length'),44);
+assert.equal(run('new Set(HM_SCIENCE22.map(r=>r.id)).size'),44);
 assert.ok(run("HM_SCIENCE22.every(r=>r.finding&&r.limits&&r.doi.startsWith('10.')&&r.url.startsWith('https://'))"));
-run("render('home')");assert.match(get('app').innerHTML,/41 bilimsel araştırmayı keşfet/);
+run("render('home')");assert.match(get('app').innerHTML,/44 bilimsel araştırmayı keşfet/);
 run("render('explore')");assert.match(get('app').innerHTML,/data-go="scientia"/);assert.match(get('app').innerHTML,/data-go="pathways"/);
 run("render('scientia')");assert.match(get('app').innerHTML,/Bitkilerin duyuları ve sinyalleri/);
 assert.match(get('hm22results').innerHTML,/Bu neyi kanıtlamaz/);assert.match(get('hm22results').innerHTML,/Natural History Museum/);
@@ -135,7 +164,7 @@ console.log('All V22 science and linked pathways tests passed');
 // V23: new research, old direct IDs and calculator outputs.
 assert.equal(run('HM_SCIENCE22[0].id'),'scientia-v22-0');
 assert.equal(run('HM_SCIENCE22[40].doi'),'10.1093/hr/uhaf053');
-assert.equal(run('new Set(HM_SCIENCE22.map(r=>r.doi)).size'),41);
+assert.equal(run('new Set(HM_SCIENCE22.map(r=>r.doi)).size'),44);
 run("render('scientia')");assert.match(get('app').innerHTML,/Işık ve ses laboratuvarı/);assert.match(get('app').innerHTML,/Çiçeğinin saatini keşfet/);
 assert.match(get('app').innerHTML,/545,1 THz/);
 for(const fn of listeners.input)fn({target:{id:'hm23nm',value:'650',dataset:{}}});
@@ -303,13 +332,13 @@ console.log('All V24 install, privacy, backup and notification plan tests passed
  const sw=vm.createContext({
   self:{registration:{scope:'https://example.github.io/harmonia-mundi/'},location:{origin:'https://example.github.io'},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{claimed.done=true}}},
   URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},
-  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217','hm-flower-v23-lumen-20261217','hm-flower-v24-mobile-20261217'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
+  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217','hm-flower-v23-lumen-20261217','hm-flower-v24-mobile-20261217','hm-flower-v25-experience-20261219'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
  });
  vm.runInContext(fs.readFileSync('sw.js','utf8'),sw);
  let pending;
  handlers.activate({waitUntil:p=>pending=p});
  await pending;
- assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217','hm-flower-v23-lumen-20261217','hm-flower-v24-mobile-20261217']);
+ assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217','hm-flower-v23-lumen-20261217','hm-flower-v24-mobile-20261217','hm-flower-v25-experience-20261219']);
  assert.ok(claimed.done);
  let response;
  handlers.fetch({request:{method:'GET',url:'https://example.github.io/Chronos/',mode:'navigate'},respondWith:p=>response=p});

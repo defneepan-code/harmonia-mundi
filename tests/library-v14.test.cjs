@@ -116,9 +116,38 @@ c.window.speechSynthesis.getVoices=()=>[{lang:'tr-TR',localService:false}];run("
 delete c.window.speechSynthesis;delete c.window.SpeechSynthesisUtterance;
 console.log('All V26 audio privacy, playback controls and bilingual atlas tests passed');
 
+
+// V27: phase-aligned daily records, bounded visual field key, reverse historical atlas and local daily plan.
+assert.equal(run('HM27.rows.length'),22);
+assert.equal(run('new Set(HM27.rows.map(r=>r.i)).size'),22);
+assert.ok(run('HM27.rows.every(r=>flora[r.i]&&r.url.startsWith("https://plants.ces.ncsu.edu/"))'));
+assert.deepEqual(Array.from(run("HM27.candidates({habit:'bulb',leaf:'narrow',flower:'bell',color:'white'}).map(r=>r.i)")),[15]);
+assert.equal(run("HM27.candidates({habit:'bulb'}).length"),0);
+assert.equal(run("HM27.candidates({habit:'tree',leaf:'fleshy'}).length"),0);
+assert.equal(run("daily('2026-12-19').r[0]"),'Büyüyen şişkin ay · Gelişimin adımları');
+assert.equal(run("HM27.phases.every((name,i)=>HM27.dailyIndex('2026-12-19',{name})===HM27.phaseIndices[i])"),true);
+run("render('home')");assert.match(get('app').innerHTML,/data-go="dayplan"/);assert.match(get('app').innerHTML,/data-go="fieldkey"/);assert.match(get('app').innerHTML,/data-go="tabula27"/);
+run("render('fieldkey')");assert.match(get('app').innerHTML,/Otomatik görüntü tanıma yapılmaz/);assert.match(get('app').innerHTML,/capture="environment"/);
+for(const [k,v] of [['habit','bulb'],['leaf','narrow'],['flower','bell'],['color','white']]) for(const fn of listeners.change)fn({target:{id:'hm27-'+k,value:v,dataset:{hm27Trait:k}}});
+assert.match(get('hm27-fieldresults').innerHTML,/Kardelen/);assert.equal(get('hm27-fieldstatus').textContent,'1 olası arşiv eşleşmesi');
+v25Click({},'hm27-cleartraits');assert.match(get('hm27-fieldstatus').textContent,/En az iki/);
+for(const fn of listeners.change)fn({target:{id:'hm27-camera',dataset:{},files:[new Blob(['test photo'],{type:'image/jpeg'})],value:'test'}});
+assert.match(get('hm27-preview').innerHTML,/blob:/);
+run("render('home');render('fieldkey')");assert.doesNotMatch(get('hm27-preview').innerHTML,/blob:/);
+assert.equal(run("HM_V19_META.rituals.get(170).category"),'Ay döngüsü');
+run("render('tabula27')");v25Click({hm27Node:'stone|Zümrüt'});assert.match(get('hm27-relations').innerHTML,/Jüpiter/);assert.match(get('hm27-relations').innerHTML,/Venüs/);assert.match(get('hm27-relations').innerHTML,/Merkür/);
+v25Click({hm27Node:'plant|Biberiye'});assert.match(get('hm27-relations').innerHTML,/Paul Sédir/);assert.match(get('hm27-relations').innerHTML,/Nicholas Culpeper/);assert.match(get('hm27-relations').innerHTML,/Agrippa/);
+v25Click({hm27Node:'symbol|Felsefi ağaç'});assert.match(get('hm27-relations').innerHTML,/Üç kuşak/);
+run("render('dayplan')");assert.match(get('app').innerHTML,/Büyüyen şişkin ay · Gelişimin adımları/);
+change('hm27-intent','wisdom');v25Click({hm27Time:'3'});assert.equal(JSON.parse(storage.get('hm-v27-daily-preference')).intent,'wisdom');assert.equal(JSON.parse(storage.get('hm-v27-daily-preference')).duration,3);assert.match(get('hm27-plan').innerHTML,/Bir karşılık seç/);
+for(const fn of listeners.change)fn({target:{dataset:{hm27Done:'1'},checked:true}});
+assert.equal(get('hm27-plan-status').textContent,'1 / 3 tamamlandı');assert.equal(get('hm27-progress').value,1);
+run("render('home');render('dayplan')");assert.match(get('app').innerHTML,/1 \/ 3 tamamlandı/);
+console.log('All V27 phase, field comparison, source atlas and daily plan tests passed');
+
 // V21: historical records are source-linked, searchable and read-only.
 assert.equal(run('HM_FONTES21.length'),48);
-assert.equal(run('hmGuideCatalogue().length'),1287);
+assert.equal(run('hmGuideCatalogue().length'),1289);
 assert.equal(run('new Set(HM_FONTES21.map(r=>r.id)).size'),48);
 assert.ok(run("HM_FONTES21.every(r=>r.historical&&r.reflection&&r.locator&&r.url.startsWith('https://'))"));
 run("render('home')");assert.match(get('app').innerHTML,/Kadim Metinler · 48 kaynaklı okuma/);
@@ -182,8 +211,8 @@ console.log('All V23 quantum, photon, clock and calculator tests passed');
 // V19: expanded content, old favorite keys, direct record links, and source-aware search.
 assert.equal(run('HM_RECIPES.filter(x=>x.occult).length'),69);
 assert.equal(run('HM_RECIPES.length'),217);
-assert.equal(run('rituals.length'),170);
-assert.equal(run('HM_V19_META.rituals.size'),55);
+assert.equal(run('rituals.length'),172);
+assert.equal(run('HM_V19_META.rituals.size'),57);
 assert.equal(run('stone.length'),147);
 assert.equal(run('HM_V19_META.stone.size'),147);
 assert.equal(run('stone[0][0]'),'Pembe kuvars');
@@ -205,7 +234,7 @@ assert.match(run("entries('stone','serüzit')"),/kurşun/i);
 assert.match(run("entries('stone','turkuaz')"),/metmuseum/);
 get('search').value='';for(const fn of listeners.change)fn({target:{id:'hm19group',value:'Granat',dataset:{}}});
 assert.match(get('results').innerHTML,/Tsavorit/);assert.doesNotMatch(get('results').innerHTML,/Pembe kuvars/);
-run("render('rituals')");assert.match(get('app').innerHTML,/170 kayıt/);
+run("render('rituals')");assert.match(get('app').innerHTML,/172 kayıt/);
 assert.match(run("entries('rituals','papirüs')"),/metmuseum/);
 a=query('Solis Agrippa','recipes');assert.match(a.markup,/Solis · Agrippa/);assert.match(a.markup,/Kaynağı incele/);
 a=query('Moldavit','stone');assert.match(a.markup,/data-hm19open="stone:/);assert.match(a.markup,/Mindat/);
@@ -332,13 +361,13 @@ console.log('All V24 install, privacy, backup and notification plan tests passed
  const sw=vm.createContext({
   self:{registration:{scope:'https://example.github.io/harmonia-mundi/'},location:{origin:'https://example.github.io'},addEventListener:(n,f)=>handlers[n]=f,skipWaiting:async()=>{},clients:{claim:async()=>{claimed.done=true}}},
   URL,Set,Promise,Response,fetch:async()=>{throw Error('offline')},
-  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217','hm-flower-v23-lumen-20261217','hm-flower-v24-mobile-20261217','hm-flower-v25-experience-20261219'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
+  caches:{keys:async()=>['chronos-cache','hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217','hm-flower-v23-lumen-20261217','hm-flower-v24-mobile-20261217','hm-flower-v25-experience-20261219','hm-flower-v26-audio-atlas-20261219'],delete:async n=>{deleted.push(n)},open:async()=>({addAll:async()=>{},match:async r=>String(r).endsWith('index.html')?new Response('offline shell'):undefined})}
  });
  vm.runInContext(fs.readFileSync('sw.js','utf8'),sw);
  let pending;
  handlers.activate({waitUntil:p=>pending=p});
  await pending;
- assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217','hm-flower-v23-lumen-20261217','hm-flower-v24-mobile-20261217','hm-flower-v25-experience-20261219']);
+ assert.deepEqual(deleted,['hm-flower-v13-occult-icon-20261213','hm-flower-v14-library-20261216','hm-flower-v15-atlas-20261216','hm-flower-v16-personal-20261216','hm-flower-v17-guide-20261216','hm-flower-v18-connection-20261217','hm-flower-v19-bibliotheca-20261217','hm-flower-v20-discovery-20261217','hm-flower-v21-fontes-20261217','hm-flower-v22-scientia-20261217','hm-flower-v23-lumen-20261217','hm-flower-v24-mobile-20261217','hm-flower-v25-experience-20261219','hm-flower-v26-audio-atlas-20261219']);
  assert.ok(claimed.done);
  let response;
  handlers.fetch({request:{method:'GET',url:'https://example.github.io/Chronos/',mode:'navigate'},respondWith:p=>response=p});
